@@ -36,6 +36,7 @@ export function unlockAudio(): void {
   if (!weddingEl) {
     weddingEl = new Audio(`${import.meta.env.BASE_URL}audio/wedding-march.mp3`);
     weddingEl.preload = "auto";
+    weddingEl.loop = true;
   }
 }
 
@@ -150,10 +151,11 @@ export function playSmack(): void {
   noise.stop(t0 + 0.12);
 }
 
-/** ワーグナー風・結婚行進曲 (MIDI→MP3) */
+/** ワーグナー風・結婚行進曲 (MIDI→MP3)。クリア／エンディング中はループ */
 export function playWeddingMarch(): void {
   unlockAudio();
   if (!weddingEl) return;
+  weddingEl.loop = true;
   weddingEl.currentTime = 0;
   weddingEl.volume = muted ? 0 : 0.55;
   void weddingEl.play().catch(() => {
@@ -163,6 +165,7 @@ export function playWeddingMarch(): void {
 
 export function stopWeddingMarch(): void {
   if (!weddingEl) return;
+  weddingEl.loop = false;
   weddingEl.pause();
   weddingEl.currentTime = 0;
 }

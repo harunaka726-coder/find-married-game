@@ -76,6 +76,8 @@ let STAND_V: ReadonlyArray<{ y: number; pitchBias: number }> = STAND_V_DEFAULT;
 const LOOK_FINE_YAW = THREE.MathUtils.degToRad(35);
 const LOOK_FINE_PITCH = THREE.MathUtils.degToRad(28);
 const LOOK_SENSITIVITY = 0.0042;
+/** タッチ操作の首振り感度（ズーム時は FOV 比でさらに減衰） */
+const LOOK_SENSITIVITY_TOUCH = 0.0019;
 /** ＜＞移動をゆっくり */
 const STAND_MOVE_DURATION_MS = 580;
 /** タップとドラッグの判定閾値 (px) */
@@ -519,9 +521,13 @@ function lookTowardWorldPoint(point: THREE.Vector3): void {
 }
 
 /** ドラッグ: 今の立ち位置から首を振る */
-function lookByDrag(dx: number, dy: number): void {
-  yawOffset += dx * LOOK_SENSITIVITY;
-  pitchOffset += dy * LOOK_SENSITIVITY;
+function lookByDrag(dx: number, dy: number, fromTouch = false): void {
+  // ズームイン時は同じピクセルでも画面が大きく動くので FOV 比で抑える（タッチのみ）
+  const base = fromTouch ? LOOK_SENSITIVITY_TOUCH : LOOK_SENSITIVITY;
+  const zoomScale = fromTouch ? exploreFov / EXPLORE_FOV_DEFAULT : 1;
+  const sens = base * zoomScale;
+  yawOffset += dx * sens;
+  pitchOffset += dy * sens;
   syncLookTargets();
 }
 
@@ -693,7 +699,7 @@ function decoyFingers(side: Side, level: StageConfig["decoyLevel"]): FingerName[
 }
 
 function formatSeconds(sec: number): string {
-  return `${sec.toFixed(1)} 秒`;
+  return t("ui.seconds", { sec: sec.toFixed(1) });
 }
 
 function setMessage(text: string, kind: "hint" | "correct" | "wrong"): void {
@@ -1738,7 +1744,7 @@ canvas.addEventListener("pointermove", (event) => {
       dragMoved = true;
     }
     if (dragging) {
-      lookByDrag(dx, dy);
+      lookByDrag(dx, dy, event.pointerType === "touch");
       if (hovered) {
         setHandHover(hovered, false);
         hovered = null;
