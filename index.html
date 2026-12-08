@@ -3,13 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>既婚者を探せ！</title>
+    <title>Married Hunt</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap"
       rel="stylesheet"
     />
+    <script
+      async
+      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0000000000000000"
+      crossorigin="anonymous"
+      data-ad-client="ca-pub-0000000000000000"
+      data-adbreak-test="on"
+    ></script>
+    <script>
+      window.adsbygoogle = window.adsbygoogle || [];
+      var adBreak = (adConfig = function (o) {
+        adsbygoogle.push(o);
+      });
+    </script>
   </head>
   <body>
     <div id="top-chrome">
@@ -74,7 +87,8 @@
 
     <div id="opening-screen">
       <div class="screen-card">
-        <h1 id="opening-title">既婚者を探せ！</h1>
+        <h1 id="opening-title">Married Hunt</h1>
+        <p id="opening-subtitle" class="screen-subtitle">既婚者を探せ</p>
         <p id="opening-lead" class="screen-lead"></p>
         <ul id="opening-steps" class="screen-steps">
           <li id="opening-how1"></li>
@@ -86,13 +100,81 @@
     </div>
 
     <div id="ending-screen" class="hidden" aria-hidden="true">
-      <div class="screen-card">
+      <div class="screen-card ending-card">
         <h1 id="ending-title">クリア！</h1>
         <p id="ending-message" class="screen-lead"></p>
         <div class="screen-actions">
           <button id="ending-again" type="button">もう一度遊ぶ</button>
           <button id="ending-opening" type="button" class="ghost">タイトルへ</button>
         </div>
+        <section id="ending-credits" class="ending-credits" aria-label="3D model credits">
+          <h2 id="ending-credits-title">3Dモデルクレジット</h2>
+          <ul>
+            <li>
+              スマホ —
+              <a href="https://skfb.ly/6WHNS" rel="noopener noreferrer" target="_blank"
+                >"silver smartphone"</a
+              >
+              by geekingfreaking3d is licensed under
+              <a
+                href="http://creativecommons.org/licenses/by/4.0/"
+                rel="noopener noreferrer"
+                target="_blank"
+                >Creative Commons Attribution</a
+              >.
+            </li>
+            <li>
+              カバン —
+              <a href="https://skfb.ly/6RYEX" rel="noopener noreferrer" target="_blank"
+                >"Tumi Briefcase"</a
+              >
+              by ninox3D is licensed under
+              <a
+                href="http://creativecommons.org/licenses/by/4.0/"
+                rel="noopener noreferrer"
+                target="_blank"
+                >Creative Commons Attribution</a
+              >.
+            </li>
+            <li>
+              ビール —
+              <a href="https://skfb.ly/6CZFJ" rel="noopener noreferrer" target="_blank">"Beer"</a>
+              by Kasper is licensed under
+              <a
+                href="http://creativecommons.org/licenses/by/4.0/"
+                rel="noopener noreferrer"
+                target="_blank"
+                >Creative Commons Attribution</a
+              >.
+            </li>
+            <li>
+              すし —
+              <a href="https://skfb.ly/ouTpp" rel="noopener noreferrer" target="_blank"
+                >"Sushi Boat Nigiri"</a
+              >
+              by Zoltanfood is licensed under
+              <a
+                href="http://creativecommons.org/licenses/by/4.0/"
+                rel="noopener noreferrer"
+                target="_blank"
+                >Creative Commons Attribution</a
+              >.
+            </li>
+            <li>
+              テーブル —
+              <a href="https://skfb.ly/6SuQV" rel="noopener noreferrer" target="_blank"
+                >"Industrial Table"</a
+              >
+              by Elasta Kristya is licensed under
+              <a
+                href="http://creativecommons.org/licenses/by/4.0/"
+                rel="noopener noreferrer"
+                target="_blank"
+                >Creative Commons Attribution</a
+              >.
+            </li>
+          </ul>
+        </section>
       </div>
     </div>
 
@@ -122,7 +204,11 @@
         <div id="overlay-title"></div>
         <div id="overlay-detail"></div>
         <div id="stage-select" class="hidden"></div>
-        <button id="retry-button" type="button">最初から</button>
+        <div id="overlay-actions">
+          <button id="share-button" type="button" class="ghost hidden">結果をシェア</button>
+          <button id="next-stage-button" type="button" class="hidden">次へ</button>
+          <button id="retry-button" type="button">最初から</button>
+        </div>
       </div>
     </div>
 
@@ -131,7 +217,13 @@
     <footer id="site-footer">
       <div id="ad-slot" aria-hidden="true"></div>
       <div id="footer-meta">
-        <a id="footer-privacy" href="./privacy-policy.html">Privacy Policy</a>
+        <a
+          id="footer-privacy"
+          href="https://harunaka726-coder.github.io/find-married-game/privacy-policy.html"
+          rel="noopener noreferrer"
+          target="_blank"
+          >Privacy Policy</a
+        >
         <a
           id="footer-contact"
           href="https://forms.gle/6KNGQKpE8ueeWGmz9"

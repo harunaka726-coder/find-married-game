@@ -7,6 +7,7 @@ import {
   t,
   type LangSetting,
 } from "./i18n";
+import { PRIVACY_POLICY_URL } from "./site";
 
 function applyI18n(): void {
   document.title = t("howto.pageTitle");
@@ -17,6 +18,9 @@ function applyI18n(): void {
   });
   const langBtn = document.getElementById("lang-button");
   if (langBtn) langBtn.setAttribute("aria-label", t("nav.lang"));
+  document.querySelectorAll<HTMLAnchorElement>('a[href*="privacy-policy"]').forEach((a) => {
+    a.href = PRIVACY_POLICY_URL;
+  });
 }
 
 function setupLangMenu(): void {

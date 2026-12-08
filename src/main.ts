@@ -16,6 +16,7 @@ import type { FingerName, HandData, Side } from "./hand";
 import { MAX_LIVES, STAGES } from "./stages";
 import type { StageConfig } from "./stages";
 import {
+  getLang,
   getLangSetting,
   initI18n,
   marriedHint,
@@ -38,6 +39,9 @@ import {
   toggleAudioMuted,
   unlockAudio,
 } from "./audio";
+import { initAds, showInterstitial, syncAdSoundConfig } from "./ads";
+import { shareStageResult } from "./share";
+import { PRIVACY_POLICY_URL } from "./site";
 import {
   clearSpeechBubbles,
   pickAccuse,
@@ -131,6 +135,7 @@ const howtoLink = document.getElementById("howto-link") as HTMLAnchorElement;
 const openingScreen = document.getElementById("opening-screen") as HTMLDivElement;
 const endingScreen = document.getElementById("ending-screen") as HTMLDivElement;
 const openingTitle = document.getElementById("opening-title") as HTMLHeadingElement;
+const openingSubtitle = document.getElementById("opening-subtitle") as HTMLParagraphElement;
 const openingLead = document.getElementById("opening-lead") as HTMLParagraphElement;
 const openingHow1 = document.getElementById("opening-how1") as HTMLLIElement;
 const openingHow2 = document.getElementById("opening-how2") as HTMLLIElement;
@@ -140,6 +145,9 @@ const endingTitle = document.getElementById("ending-title") as HTMLHeadingElemen
 const endingMessage = document.getElementById("ending-message") as HTMLParagraphElement;
 const endingAgainBtn = document.getElementById("ending-again") as HTMLButtonElement;
 const endingOpeningBtn = document.getElementById("ending-opening") as HTMLButtonElement;
+const endingCreditsTitle = document.getElementById("ending-credits-title") as HTMLHeadingElement;
+const shareButton = document.getElementById("share-button") as HTMLButtonElement;
+const nextStageButton = document.getElementById("next-stage-button") as HTMLButtonElement;
 const footerPrivacy = document.getElementById("footer-privacy") as HTMLAnchorElement;
 const footerContact = document.getElementById("footer-contact") as HTMLAnchorElement;
 const footerWorks = document.getElementById("footer-works") as HTMLAnchorElement;
@@ -749,12 +757,22 @@ function showOverlay(
   detail: string,
   buttonLabel: string,
   withStageSelect: boolean,
-  options?: { revealScene?: boolean },
+  options?: {
+    revealScene?: boolean;
+    showShare?: boolean;
+    showNext?: boolean;
+    hideRetry?: boolean;
+  },
 ): void {
   overlayTitleEl.textContent = title;
   overlayDetailEl.textContent = detail;
   retryButton.textContent = buttonLabel;
   overlayEl.classList.toggle("reveal", Boolean(options?.revealScene));
+  shareButton.textContent = t("ui.share");
+  nextStageButton.textContent = t("ui.nextStage");
+  shareButton.classList.toggle("hidden", !options?.showShare);
+  nextStageButton.classList.toggle("hidden", !options?.showNext);
+  retryButton.classList.toggle("hidden", Boolean(options?.hideRetry));
   if (withStageSelect) {
     stageSelectEl.classList.remove("hidden");
     stageSelectEl.replaceChildren(
@@ -795,6 +813,44 @@ function hideOverlay(): void {
   overlayEl.setAttribute("aria-hidden", "true");
   stageSelectEl.classList.add("hidden");
   stageSelectEl.replaceChildren();
+  shareButton.classList.add("hidden");
+  nextStageButton.classList.add("hidden");
+  retryButton.classList.remove("hidden");
+}
+
+function currentSharePayload() {
+  const stage = currentStage();
+  const outcome = stageOutcomes[stageIndex];
+  if (!outcome) {
+    return {
+      stageLabel: stageName(stage),
+      statusLabel: t("status.clear"),
+      isClear: false as const,
+    };
+  }
+  if (outcome.kind === "clear") {
+    return {
+      stageLabel: stageName(stage),
+      statusLabel: t("status.clear"),
+      timeLabel: formatSeconds(outcome.timeSec),
+      isClear: true as const,
+    };
+  }
+  return {
+    stageLabel: stageName(stage),
+    statusLabel: t(`status.${outcome.kind}`),
+    isClear: false as const,
+  };
+}
+
+function goToNextAfterClear(): void {
+  hideOverlay();
+  const nextIndex = stageIndex + 1;
+  if (nextIndex >= STAGES.length) {
+    showInterstitial("all_clear", () => showEnding());
+    return;
+  }
+  showInterstitial(`stage_${nextIndex}`, () => beginStage(nextIndex));
 }
 
 function worldToScreen(world: THREE.Vector3): { x: number; y: number } {
@@ -1017,7 +1073,12 @@ function applyStaticI18n(): void {
   langButton.setAttribute("aria-label", t("nav.lang"));
   stageStartButton.textContent = t("ui.start");
   retireButton.textContent = t("ui.retire");
+  shareButton.textContent = t("ui.share");
+  nextStageButton.textContent = t("ui.nextStage");
   openingTitle.textContent = t("opening.title");
+  const subtitle = t("opening.subtitle");
+  openingSubtitle.textContent = subtitle;
+  openingSubtitle.classList.toggle("hidden", !subtitle || getLang() === "zh");
   openingLead.textContent = t("opening.lead");
   openingHow1.textContent = t("opening.how1");
   openingHow2.textContent = t("opening.how2");
@@ -1027,7 +1088,9 @@ function applyStaticI18n(): void {
   endingMessage.textContent = t("ending.message");
   endingAgainBtn.textContent = t("ending.again");
   endingOpeningBtn.textContent = t("ending.opening");
+  endingCreditsTitle.textContent = t("ending.credits");
   footerPrivacy.textContent = t("footer.privacy");
+  footerPrivacy.href = PRIVACY_POLICY_URL;
   footerContact.textContent = t("footer.contact");
   footerWorks.textContent = t("footer.works");
   footerCopyright.textContent = t("footer.copyright");
@@ -1379,17 +1442,15 @@ function gameOver(reason: "lives" | "time" | "retire"): void {
   updateFoundUi();
   const title =
     reason === "time" ? t("ui.timeUp") : reason === "retire" ? t("ui.retired") : t("ui.gameOver");
-  showOverlay(title, detail, t("ui.retry"), true, { revealScene: true });
+  showOverlay(title, detail, t("ui.retry"), true, {
+    revealScene: true,
+    showShare: true,
+  });
 }
 
 function retireGame(): void {
   if (phase !== "playing" && phase !== "resolving" && phase !== "ready") return;
   gameOver("retire");
-}
-
-function clearAllStages(): void {
-  window.clearTimeout(stepTimer);
-  showEnding();
 }
 
 function onStageCleared(clearTimeSec: number): void {
@@ -1400,19 +1461,23 @@ function onStageCleared(clearTimeSec: number): void {
   stageOutcomes[stageIndex] = { kind: "clear", timeSec: clearTimeSec };
   const stage = currentStage();
   playWeddingMarch();
+  const timeLabel = formatSeconds(clearTimeSec);
   setMessage(
-    t("ui.stageClearMsg", { name: stageName(stage), time: formatSeconds(clearTimeSec) }),
+    t("ui.stageClearMsg", { name: stageName(stage), time: timeLabel }),
     "correct",
   );
-
-  if (stageIndex >= STAGES.length - 1) {
-    schedule(clearAllStages);
-    return;
-  }
-
-  schedule(() => {
-    beginStage(stageIndex + 1);
-  });
+  showOverlay(
+    t("ui.clearTitle"),
+    t("ui.stageClearMsg", { name: stageName(stage), time: timeLabel }),
+    t("ui.retry"),
+    true,
+    {
+      revealScene: true,
+      showShare: true,
+      showNext: true,
+      hideRetry: true,
+    },
+  );
 }
 
 function onCorrect(hand: HandData): void {
@@ -1762,6 +1827,29 @@ muteButton.addEventListener("click", (event) => {
   unlockAudio();
   toggleAudioMuted();
   syncMuteButton();
+  syncAdSoundConfig();
+});
+
+shareButton.addEventListener("click", async (event) => {
+  event.preventDefault();
+  event.stopPropagation();
+  unlockAudio();
+  try {
+    await shareStageResult(currentSharePayload());
+    shareButton.textContent = t("ui.shareDone");
+    window.setTimeout(() => {
+      shareButton.textContent = t("ui.share");
+    }, 1600);
+  } catch {
+    /* user cancelled or share failed */
+  }
+});
+
+nextStageButton.addEventListener("click", (event) => {
+  event.preventDefault();
+  event.stopPropagation();
+  unlockAudio();
+  goToNextAfterClear();
 });
 
 openingStartBtn.addEventListener("click", () => {
@@ -1782,10 +1870,12 @@ endingOpeningBtn.addEventListener("click", () => {
 });
 
 initI18n();
+initAds();
 setupLangMenu();
 applyStaticI18n();
 onLangChange(applyStaticI18n);
 syncMuteButton();
+footerPrivacy.href = PRIVACY_POLICY_URL;
 
 // ---------- Loop ----------
 const POP_IN_MS = 450;
