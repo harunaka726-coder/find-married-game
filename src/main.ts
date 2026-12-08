@@ -761,18 +761,19 @@ function showOverlay(
     revealScene?: boolean;
     showShare?: boolean;
     showNext?: boolean;
-    hideRetry?: boolean;
+    showRetry?: boolean;
   },
 ): void {
   overlayTitleEl.textContent = title;
   overlayDetailEl.textContent = detail;
   retryButton.textContent = buttonLabel;
   overlayEl.classList.toggle("reveal", Boolean(options?.revealScene));
-  shareButton.textContent = t("ui.share");
+  shareButton.setAttribute("aria-label", t("ui.share"));
   nextStageButton.textContent = t("ui.nextStage");
   shareButton.classList.toggle("hidden", !options?.showShare);
   nextStageButton.classList.toggle("hidden", !options?.showNext);
-  retryButton.classList.toggle("hidden", Boolean(options?.hideRetry));
+  // 通常の結果画面では「最初から」を出さない（ステージ選択で再開）
+  retryButton.classList.toggle("hidden", !options?.showRetry);
   if (withStageSelect) {
     stageSelectEl.classList.remove("hidden");
     stageSelectEl.replaceChildren(
@@ -815,7 +816,7 @@ function hideOverlay(): void {
   stageSelectEl.replaceChildren();
   shareButton.classList.add("hidden");
   nextStageButton.classList.add("hidden");
-  retryButton.classList.remove("hidden");
+  retryButton.classList.add("hidden");
 }
 
 function currentSharePayload() {
@@ -846,8 +847,9 @@ function currentSharePayload() {
 function goToNextAfterClear(): void {
   hideOverlay();
   const nextIndex = stageIndex + 1;
+  // 最終ステージ後は広告なしでエンディングへ
   if (nextIndex >= STAGES.length) {
-    showInterstitial("all_clear", () => showEnding());
+    showEnding();
     return;
   }
   showInterstitial(`stage_${nextIndex}`, () => beginStage(nextIndex));
@@ -1073,9 +1075,12 @@ function applyStaticI18n(): void {
   langButton.setAttribute("aria-label", t("nav.lang"));
   stageStartButton.textContent = t("ui.start");
   retireButton.textContent = t("ui.retire");
-  shareButton.textContent = t("ui.share");
+  shareButton.setAttribute("aria-label", t("ui.share"));
   nextStageButton.textContent = t("ui.nextStage");
   openingTitle.textContent = t("opening.title");
+  document.querySelectorAll<HTMLImageElement>("img.brand-icon").forEach((img) => {
+    img.src = `${import.meta.env.BASE_URL}app-icon.png`;
+  });
   const subtitle = t("opening.subtitle");
   openingSubtitle.textContent = subtitle;
   openingSubtitle.classList.toggle("hidden", !subtitle || getLang() === "zh");
@@ -1231,6 +1236,7 @@ function showEnding(): void {
   exploreUi.classList.add("hidden");
   clearSpeechBubbles();
   stopStageAmbient();
+  playWeddingMarch();
   endingMessage.textContent = t("ending.message");
   endingTitle.textContent = t("ending.title");
   endingAgainBtn.textContent = t("ending.again");
@@ -1460,12 +1466,18 @@ function onStageCleared(clearTimeSec: number): void {
   setRetireVisible(false);
   stageOutcomes[stageIndex] = { kind: "clear", timeSec: clearTimeSec };
   const stage = currentStage();
-  playWeddingMarch();
   const timeLabel = formatSeconds(clearTimeSec);
   setMessage(
     t("ui.stageClearMsg", { name: stageName(stage), time: timeLabel }),
     "correct",
   );
+
+  // 最終ステージは広告・結果待ちなしでエンディングへ
+  if (stageIndex >= STAGES.length - 1) {
+    schedule(() => showEnding());
+    return;
+  }
+
   showOverlay(
     t("ui.clearTitle"),
     t("ui.stageClearMsg", { name: stageName(stage), time: timeLabel }),
@@ -1475,7 +1487,6 @@ function onStageCleared(clearTimeSec: number): void {
       revealScene: true,
       showShare: true,
       showNext: true,
-      hideRetry: true,
     },
   );
 }
@@ -1501,7 +1512,7 @@ function onCorrect(hand: HandData): void {
 
   const remaining = round.marriedTotal - round.foundCount;
   if (remaining > 0) {
-    setMessage(t("ui.correctRemain", { remain: remaining }), "correct");
+    setMessage(marriedHint(currentStage().marriedCount), "hint");
     return;
   }
 
@@ -1510,7 +1521,7 @@ function onCorrect(hand: HandData): void {
   setHandHover(hovered, false);
   hovered = null;
   const clearTimeSec = (performance.now() - stageStartedAt) / 1000;
-  setMessage(t("ui.stageClearShort"), "correct");
+  setMessage(marriedHint(currentStage().marriedCount), "hint");
   schedule(() => onStageCleared(clearTimeSec));
 }
 
@@ -1836,9 +1847,9 @@ shareButton.addEventListener("click", async (event) => {
   unlockAudio();
   try {
     await shareStageResult(currentSharePayload());
-    shareButton.textContent = t("ui.shareDone");
+    shareButton.setAttribute("aria-label", t("ui.shareDone"));
     window.setTimeout(() => {
-      shareButton.textContent = t("ui.share");
+      shareButton.setAttribute("aria-label", t("ui.share"));
     }, 1600);
   } catch {
     /* user cancelled or share failed */
@@ -1966,6 +1977,8 @@ Promise.all([loadHandModel(), loadEnvironmentModels()])
     phase = "gameover";
     setHudVisible(true);
     setMessage(t("ui.loadFailBody"), "wrong");
-    showOverlay(t("ui.loadFailTitle"), t("ui.loadFailBody"), t("ui.reload"), false);
+    showOverlay(t("ui.loadFailTitle"), t("ui.loadFailBody"), t("ui.reload"), false, {
+      showRetry: true,
+    });
     retryButton.onclick = () => location.reload();
   });

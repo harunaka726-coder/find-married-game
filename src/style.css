@@ -582,8 +582,10 @@ body {
 
 #overlay.reveal #overlay-card {
   pointer-events: auto;
-  width: min(300px, calc(100vw - 24px));
+  /* 右の ＞ 操作を隠さないよう幅を抑える */
+  width: min(248px, calc(100vw - 96px));
   max-width: none;
+  margin-right: 56px;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -728,41 +730,58 @@ body {
 
 #overlay-actions {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
   margin-top: 4px;
 }
 
 #retry-button,
-#next-stage-button,
-#share-button {
+#next-stage-button {
   appearance: none;
   border: 0;
   cursor: pointer;
+  flex: 1 1 auto;
   padding: 14px 32px;
   border-radius: var(--md-sys-shape-corner-full);
   font: inherit;
   font-size: 15px;
   font-weight: 500;
   letter-spacing: 0.02em;
+  color: var(--md-sys-color-on-primary);
+  background: var(--md-sys-color-primary);
+  box-shadow: var(--md-sys-elevation-1);
   transition:
     background 0.15s var(--md-sys-motion-emphasized),
     box-shadow 0.15s var(--md-sys-motion-emphasized),
     transform 0.12s var(--md-sys-motion-expressive);
 }
 
-#retry-button,
-#next-stage-button {
-  color: var(--md-sys-color-on-primary);
-  background: var(--md-sys-color-primary);
-  box-shadow: var(--md-sys-elevation-1);
-}
-
-#share-button.ghost,
 #ending-opening.ghost {
   color: var(--md-sys-color-on-surface);
   background: var(--md-sys-color-surface-container-high);
   box-shadow: none;
+}
+
+.share-icon-btn {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  color: var(--md-sys-color-on-surface);
+  background: var(--md-sys-color-surface-container-high);
+}
+
+.share-icon-btn svg {
+  width: 22px;
+  height: 22px;
 }
 
 #retry-button:hover,
@@ -772,12 +791,13 @@ body {
 
 #retry-button:active,
 #next-stage-button:active,
-#share-button:active {
+.share-icon-btn:active {
   transform: scale(0.97);
 }
 
 #share-button.hidden,
-#next-stage-button.hidden {
+#next-stage-button.hidden,
+#retry-button.hidden {
   display: none;
 }
 
@@ -785,12 +805,79 @@ body {
   margin-top: 4px;
 }
 
-#overlay.reveal #retry-button,
 #overlay.reveal #next-stage-button,
-#overlay.reveal #share-button {
-  padding: 10px 16px;
+#overlay.reveal #retry-button {
+  padding: 10px 14px;
   font-size: 13px;
+}
+
+#overlay.reveal .share-icon-btn {
+  width: 40px;
+  height: 40px;
+}
+
+/* Interstitial */
+#interstitial-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px calc(24px + var(--footer-height));
+  background: rgba(8, 8, 12, 0.92);
+}
+
+#interstitial-screen.hidden {
+  display: none;
+}
+
+.interstitial-card {
+  width: min(420px, 100%);
+  padding: 24px 20px 20px;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container);
+  box-shadow: var(--md-sys-elevation-3);
+  text-align: center;
+}
+
+.interstitial-slot {
   width: 100%;
+  min-height: 220px;
+  margin: 12px 0 14px;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background:
+    linear-gradient(135deg, #1a1d26, #2a2433 55%, #1c222c),
+    repeating-linear-gradient(
+      -12deg,
+      transparent,
+      transparent 10px,
+      rgba(255, 255, 255, 0.03) 10px,
+      rgba(255, 255, 255, 0.03) 20px
+    );
+}
+
+.interstitial-note {
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#interstitial-continue {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  padding: 12px 28px;
+  border-radius: var(--md-sys-shape-corner-full);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-primary);
+  background: var(--md-sys-color-primary);
+}
+
+#interstitial-continue:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 /* ——— Look turn (＜＞∧∨) ——— */
@@ -950,6 +1037,15 @@ body {
   border-radius: var(--md-sys-shape-corner-large);
   background: color-mix(in srgb, var(--md-sys-color-surface-container) 92%, transparent);
   box-shadow: var(--md-sys-elevation-3);
+}
+
+.brand-icon {
+  display: block;
+  width: 88px;
+  height: 88px;
+  margin: 0 auto 14px;
+  object-fit: contain;
+  border-radius: 20px;
 }
 
 .screen-card h1 {

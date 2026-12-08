@@ -9,6 +9,23 @@ export interface ShareResultPayload {
   isClear: boolean;
 }
 
+/** Instagram 投稿の正方形 */
+const SHARE_SIZE = 1080;
+
+function appIconUrl(): string {
+  return `${import.meta.env.BASE_URL}app-icon.png`;
+}
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error(`failed to load ${src}`));
+    img.src = src;
+  });
+}
+
 function roundRect(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -40,14 +57,14 @@ export function buildShareResultText(payload: ShareResultPayload): string {
   return t("share.text", { result, url: PUBLIC_SITE_URL });
 }
 
-export function createShareCardBlob(payload: ShareResultPayload): Promise<Blob> {
-  const width = 1200;
-  const height = 630;
+export async function createShareCardBlob(payload: ShareResultPayload): Promise<Blob> {
+  const width = SHARE_SIZE;
+  const height = SHARE_SIZE;
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d");
-  if (!ctx) return Promise.reject(new Error("canvas unsupported"));
+  if (!ctx) throw new Error("canvas unsupported");
 
   const grad = ctx.createLinearGradient(0, 0, width, height);
   grad.addColorStop(0, "#12151c");
@@ -56,21 +73,30 @@ export function createShareCardBlob(payload: ShareResultPayload): Promise<Blob> 
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, width, height);
 
-  ctx.fillStyle = "rgba(168, 199, 250, 0.12)";
+  ctx.fillStyle = "rgba(168, 199, 250, 0.14)";
   ctx.beginPath();
-  ctx.ellipse(width * 0.75, height * 0.2, 280, 160, 0, 0, Math.PI * 2);
+  ctx.ellipse(width * 0.78, height * 0.18, 260, 180, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  roundRect(ctx, 64, 64, width - 128, height - 128, 36);
-  ctx.fillStyle = "rgba(28, 27, 31, 0.88)";
+  roundRect(ctx, 56, 56, width - 112, height - 112, 48);
+  ctx.fillStyle = "rgba(28, 27, 31, 0.9)";
   ctx.fill();
+
+  try {
+    const icon = await loadImage(appIconUrl());
+    const iconSize = 180;
+    ctx.drawImage(icon, (width - iconSize) / 2, 140, iconSize, iconSize);
+  } catch {
+    /* icon optional */
+  }
 
   ctx.fillStyle = "#a8c7fa";
-  ctx.font = "700 42px Roboto, Noto Sans JP, sans-serif";
-  ctx.fillText(APP_NAME, 110, 160);
+  ctx.font = "700 52px Roboto, Noto Sans JP, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(APP_NAME, width / 2, 400);
 
   ctx.fillStyle = "#e5e1e6";
-  ctx.font = "600 54px Roboto, Noto Sans JP, sans-serif";
+  ctx.font = "600 48px Roboto, Noto Sans JP, sans-serif";
   const headline = payload.isClear
     ? t("share.cardResultClear", {
         stage: payload.stageLabel,
@@ -80,11 +106,12 @@ export function createShareCardBlob(payload: ShareResultPayload): Promise<Blob> 
         stage: payload.stageLabel,
         status: payload.statusLabel,
       });
-  wrapText(ctx, headline, 110, 260, width - 220, 64);
+  wrapText(ctx, headline, width / 2, 490, width - 200, 58);
 
   ctx.fillStyle = "#c9c5ca";
-  ctx.font = "400 28px Roboto, Noto Sans JP, sans-serif";
-  ctx.fillText(PUBLIC_SITE_URL, 110, height - 120);
+  ctx.font = "400 26px Roboto, Noto Sans JP, sans-serif";
+  ctx.fillText(PUBLIC_SITE_URL, width / 2, height - 120);
+  ctx.textAlign = "left";
 
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
@@ -97,7 +124,7 @@ export function createShareCardBlob(payload: ShareResultPayload): Promise<Blob> 
 function wrapText(
   ctx: CanvasRenderingContext2D,
   text: string,
-  x: number,
+  centerX: number,
   y: number,
   maxWidth: number,
   lineHeight: number,
@@ -107,14 +134,14 @@ function wrapText(
   for (const ch of text) {
     const test = line + ch;
     if (ctx.measureText(test).width > maxWidth && line) {
-      ctx.fillText(line, x, cy);
+      ctx.fillText(line, centerX, cy);
       line = ch;
       cy += lineHeight;
     } else {
       line = test;
     }
   }
-  if (line) ctx.fillText(line, x, cy);
+  if (line) ctx.fillText(line, centerX, cy);
 }
 
 export async function shareStageResult(payload: ShareResultPayload): Promise<void> {
