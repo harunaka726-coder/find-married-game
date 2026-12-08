@@ -7,6 +7,8 @@ export interface ShareResultPayload {
   /** clear のときだけ */
   timeLabel?: string;
   isClear: boolean;
+  /** 炙り出した既婚者数 */
+  exposedCount: number;
 }
 
 /** Instagram 投稿の正方形 */
@@ -45,6 +47,7 @@ function roundRect(
 }
 
 export function buildShareResultText(payload: ShareResultPayload): string {
+  const exposed = t("share.exposed", { count: payload.exposedCount });
   const result = payload.isClear
     ? t("share.cardResultClear", {
         stage: payload.stageLabel,
@@ -54,7 +57,7 @@ export function buildShareResultText(payload: ShareResultPayload): string {
         stage: payload.stageLabel,
         status: payload.statusLabel,
       });
-  return t("share.text", { result, url: PUBLIC_SITE_URL });
+  return t("share.text", { result: `${exposed}\n${result}`, url: PUBLIC_SITE_URL });
 }
 
 export async function createShareCardBlob(payload: ShareResultPayload): Promise<Blob> {
@@ -84,19 +87,23 @@ export async function createShareCardBlob(payload: ShareResultPayload): Promise<
 
   try {
     const icon = await loadImage(appIconUrl());
-    const iconSize = 180;
-    ctx.drawImage(icon, (width - iconSize) / 2, 140, iconSize, iconSize);
+    const iconSize = 160;
+    ctx.drawImage(icon, (width - iconSize) / 2, 120, iconSize, iconSize);
   } catch {
     /* icon optional */
   }
 
-  ctx.fillStyle = "#a8c7fa";
-  ctx.font = "700 52px Roboto, Noto Sans JP, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(APP_NAME, width / 2, 400);
+  ctx.fillStyle = "#a8c7fa";
+  ctx.font = "700 48px Roboto, Noto Sans JP, sans-serif";
+  ctx.fillText(APP_NAME, width / 2, 360);
+
+  ctx.fillStyle = "#f0bc6e";
+  ctx.font = "700 44px Roboto, Noto Sans JP, sans-serif";
+  wrapText(ctx, t("share.exposed", { count: payload.exposedCount }), width / 2, 440, width - 200, 54);
 
   ctx.fillStyle = "#e5e1e6";
-  ctx.font = "600 48px Roboto, Noto Sans JP, sans-serif";
+  ctx.font = "600 40px Roboto, Noto Sans JP, sans-serif";
   const headline = payload.isClear
     ? t("share.cardResultClear", {
         stage: payload.stageLabel,
@@ -106,11 +113,11 @@ export async function createShareCardBlob(payload: ShareResultPayload): Promise<
         stage: payload.stageLabel,
         status: payload.statusLabel,
       });
-  wrapText(ctx, headline, width / 2, 490, width - 200, 58);
+  wrapText(ctx, headline, width / 2, 560, width - 200, 50);
 
   ctx.fillStyle = "#c9c5ca";
-  ctx.font = "400 26px Roboto, Noto Sans JP, sans-serif";
-  ctx.fillText(PUBLIC_SITE_URL, width / 2, height - 120);
+  ctx.font = "400 24px Roboto, Noto Sans JP, sans-serif";
+  ctx.fillText(PUBLIC_SITE_URL, width / 2, height - 110);
   ctx.textAlign = "left";
 
   return new Promise((resolve, reject) => {

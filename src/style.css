@@ -572,10 +572,14 @@ body {
   background: var(--md-sys-color-scrim);
 }
 
-/* 正解表示時: 結果パネルを右上に */
+/* 正解表示時: 結果パネルを右上に (遊び方・言語の下へずらす) */
 #overlay.reveal {
   place-items: start end;
-  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 12px 12px;
+  padding:
+    calc(max(12px, env(safe-area-inset-top)) + 58px)
+    max(12px, env(safe-area-inset-right))
+    12px
+    12px;
   background: transparent;
   pointer-events: none;
 }
@@ -737,8 +741,7 @@ body {
   margin-top: 4px;
 }
 
-#retry-button,
-#next-stage-button {
+#retry-button {
   appearance: none;
   border: 0;
   cursor: pointer;
@@ -764,39 +767,30 @@ body {
   box-shadow: none;
 }
 
-.share-icon-btn {
+.share-text-btn {
   appearance: none;
   border: 0;
   cursor: pointer;
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
+  flex: 1 1 auto;
+  padding: 12px 16px;
   border-radius: var(--md-sys-shape-corner-full);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--md-sys-color-on-surface);
   background: var(--md-sys-color-surface-container-high);
 }
 
-.share-icon-btn svg {
-  width: 22px;
-  height: 22px;
-}
-
-#retry-button:hover,
-#next-stage-button:hover {
+#retry-button:hover {
   box-shadow: var(--md-sys-elevation-2);
 }
 
 #retry-button:active,
-#next-stage-button:active,
-.share-icon-btn:active {
+.share-text-btn:active {
   transform: scale(0.97);
 }
 
 #share-button.hidden,
-#next-stage-button.hidden,
 #retry-button.hidden {
   display: none;
 }
@@ -805,15 +799,11 @@ body {
   margin-top: 4px;
 }
 
-#overlay.reveal #next-stage-button,
-#overlay.reveal #retry-button {
+#overlay.reveal #retry-button,
+#overlay.reveal .share-text-btn {
   padding: 10px 14px;
   font-size: 13px;
-}
-
-#overlay.reveal .share-icon-btn {
-  width: 40px;
-  height: 40px;
+  width: 100%;
 }
 
 /* Interstitial */

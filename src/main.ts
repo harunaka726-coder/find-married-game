@@ -147,7 +147,6 @@ const endingAgainBtn = document.getElementById("ending-again") as HTMLButtonElem
 const endingOpeningBtn = document.getElementById("ending-opening") as HTMLButtonElement;
 const endingCreditsTitle = document.getElementById("ending-credits-title") as HTMLHeadingElement;
 const shareButton = document.getElementById("share-button") as HTMLButtonElement;
-const nextStageButton = document.getElementById("next-stage-button") as HTMLButtonElement;
 const footerPrivacy = document.getElementById("footer-privacy") as HTMLAnchorElement;
 const footerContact = document.getElementById("footer-contact") as HTMLAnchorElement;
 const footerWorks = document.getElementById("footer-works") as HTMLAnchorElement;
@@ -639,8 +638,23 @@ let stepTimer: number | undefined;
 let lastTickSecond = -1;
 let nextAmbientAt = 0;
 const stageOutcomes: (StageOutcome | undefined)[] = [];
+/** クリア／ゲームオーバー時にタイマー表示を固定 */
+let frozenTimer: { remainMs: number; ratio: number } | null = null;
 const handLookup = new Map<THREE.Object3D, HandData>();
 const projected = new THREE.Vector3();
+
+function freezeTimerAt(now = performance.now()): void {
+  const stage = currentStage();
+  if (stage.timeLimitSec <= 0 || stageDeadline <= 0) {
+    frozenTimer = { remainMs: stage.timeLimitSec * 1000, ratio: 1 };
+    return;
+  }
+  const remainMs = Math.max(0, stageDeadline - now);
+  frozenTimer = {
+    remainMs,
+    ratio: THREE.MathUtils.clamp(remainMs / (stage.timeLimitSec * 1000), 0, 1),
+  };
+}
 
 function currentStage(): StageConfig {
   return STAGES[stageIndex];
@@ -724,6 +738,19 @@ function updateTimerUi(now: number): void {
     timerBarFill.style.transform = "scaleX(1)";
     return;
   }
+
+  // クリア／ゲームオーバー後はバーを止める
+  if ((phase === "stageclear" || phase === "gameover") && frozenTimer) {
+    const remainCeil = Math.ceil(frozenTimer.remainMs / 1000);
+    const urgent = frozenTimer.remainMs / 1000 <= 10;
+    timerEl.textContent = t("ui.timerRemain", { sec: remainCeil });
+    timerEl.classList.toggle("urgent", urgent);
+    timerBarTrack.classList.toggle("urgent", urgent);
+    timerBarTrack.classList.toggle("empty", frozenTimer.ratio <= 0);
+    timerBarFill.style.transform = `scaleX(${frozenTimer.ratio})`;
+    return;
+  }
+
   // スタート前は満タン表示
   if (phase === "ready" || stageDeadline <= 0) {
     timerEl.textContent = t("ui.timerRemain", { sec: stage.timeLimitSec });
@@ -760,7 +787,6 @@ function showOverlay(
   options?: {
     revealScene?: boolean;
     showShare?: boolean;
-    showNext?: boolean;
     showRetry?: boolean;
   },
 ): void {
@@ -768,10 +794,8 @@ function showOverlay(
   overlayDetailEl.textContent = detail;
   retryButton.textContent = buttonLabel;
   overlayEl.classList.toggle("reveal", Boolean(options?.revealScene));
-  shareButton.setAttribute("aria-label", t("ui.share"));
-  nextStageButton.textContent = t("ui.nextStage");
+  shareButton.textContent = t("ui.share");
   shareButton.classList.toggle("hidden", !options?.showShare);
-  nextStageButton.classList.toggle("hidden", !options?.showNext);
   // 通常の結果画面では「最初から」を出さない（ステージ選択で再開）
   retryButton.classList.toggle("hidden", !options?.showRetry);
   if (withStageSelect) {
@@ -815,18 +839,19 @@ function hideOverlay(): void {
   stageSelectEl.classList.add("hidden");
   stageSelectEl.replaceChildren();
   shareButton.classList.add("hidden");
-  nextStageButton.classList.add("hidden");
   retryButton.classList.add("hidden");
 }
 
 function currentSharePayload() {
   const stage = currentStage();
   const outcome = stageOutcomes[stageIndex];
+  const exposedCount = round?.foundCount ?? (outcome?.kind === "clear" ? stage.marriedCount : 0);
   if (!outcome) {
     return {
       stageLabel: stageName(stage),
       statusLabel: t("status.clear"),
       isClear: false as const,
+      exposedCount,
     };
   }
   if (outcome.kind === "clear") {
@@ -835,24 +860,15 @@ function currentSharePayload() {
       statusLabel: t("status.clear"),
       timeLabel: formatSeconds(outcome.timeSec),
       isClear: true as const,
+      exposedCount: stage.marriedCount,
     };
   }
   return {
     stageLabel: stageName(stage),
     statusLabel: t(`status.${outcome.kind}`),
     isClear: false as const,
+    exposedCount,
   };
-}
-
-function goToNextAfterClear(): void {
-  hideOverlay();
-  const nextIndex = stageIndex + 1;
-  // 最終ステージ後は広告なしでエンディングへ
-  if (nextIndex >= STAGES.length) {
-    showEnding();
-    return;
-  }
-  showInterstitial(`stage_${nextIndex}`, () => beginStage(nextIndex));
 }
 
 function worldToScreen(world: THREE.Vector3): { x: number; y: number } {
@@ -1075,8 +1091,7 @@ function applyStaticI18n(): void {
   langButton.setAttribute("aria-label", t("nav.lang"));
   stageStartButton.textContent = t("ui.start");
   retireButton.textContent = t("ui.retire");
-  shareButton.setAttribute("aria-label", t("ui.share"));
-  nextStageButton.textContent = t("ui.nextStage");
+  shareButton.textContent = t("ui.share");
   openingTitle.textContent = t("opening.title");
   document.querySelectorAll<HTMLImageElement>("img.brand-icon").forEach((img) => {
     img.src = `${import.meta.env.BASE_URL}app-icon.png`;
@@ -1171,6 +1186,7 @@ function beginStage(index: number): void {
   const stage = currentStage();
   // 環境差し替え前に手を外す (contentRoot 親子関係のため)
   clearRound();
+  frozenTimer = null;
   hideOpening();
   hideEnding();
   hideOverlay();
@@ -1187,16 +1203,27 @@ function beginStage(index: number): void {
   enterReadyState();
 }
 
-function startFromStage(index: number): void {
+/**
+ * 新規プレイ／ステージ選択。
+ * オープニングからの初回チュートリアルだけ広告なし (skipAd)。
+ */
+function startFromStage(index: number, options?: { skipAd?: boolean }): void {
   window.clearTimeout(stepTimer);
   hideOverlay();
   clearSpeechBubbles();
   stopWeddingMarch();
   stopStageAmbient();
-  lives = MAX_LIVES;
-  // 選んだステージ以降の記録だけリセット
-  stageOutcomes.length = Math.min(stageOutcomes.length, index);
-  beginStage(index);
+  const start = () => {
+    lives = MAX_LIVES;
+    // 選んだステージ以降の記録だけリセット
+    stageOutcomes.length = Math.min(stageOutcomes.length, index);
+    beginStage(index);
+  };
+  if (options?.skipAd) {
+    start();
+    return;
+  }
+  showInterstitial(`start_stage_${index}`, start);
 }
 
 function setHudVisible(visible: boolean): void {
@@ -1446,6 +1473,8 @@ function gameOver(reason: "lives" | "time" | "retire"): void {
   // 結果画面でもヒント（既婚者：N人）は残す
   setMessage(marriedHint(currentStage().marriedCount), "hint");
   updateFoundUi();
+  freezeTimerAt();
+  updateTimerUi(performance.now());
   const title =
     reason === "time" ? t("ui.timeUp") : reason === "retire" ? t("ui.retired") : t("ui.gameOver");
   showOverlay(title, detail, t("ui.retry"), true, {
@@ -1464,20 +1493,24 @@ function onStageCleared(clearTimeSec: number): void {
   locked = true;
   setStageStartVisible(false);
   setRetireVisible(false);
+  freezeTimerAt();
+  updateTimerUi(performance.now());
   stageOutcomes[stageIndex] = { kind: "clear", timeSec: clearTimeSec };
   const stage = currentStage();
   const timeLabel = formatSeconds(clearTimeSec);
+  playWeddingMarch();
   setMessage(
     t("ui.stageClearMsg", { name: stageName(stage), time: timeLabel }),
     "correct",
   );
 
-  // 最終ステージは広告・結果待ちなしでエンディングへ
+  // 最終ステージは広告なしでエンディングへ
   if (stageIndex >= STAGES.length - 1) {
     schedule(() => showEnding());
     return;
   }
 
+  // 次へはステージ一覧クリック（インタースティシャル必須）
   showOverlay(
     t("ui.clearTitle"),
     t("ui.stageClearMsg", { name: stageName(stage), time: timeLabel }),
@@ -1486,7 +1519,6 @@ function onStageCleared(clearTimeSec: number): void {
     {
       revealScene: true,
       showShare: true,
-      showNext: true,
     },
   );
 }
@@ -1847,26 +1879,20 @@ shareButton.addEventListener("click", async (event) => {
   unlockAudio();
   try {
     await shareStageResult(currentSharePayload());
-    shareButton.setAttribute("aria-label", t("ui.shareDone"));
+    shareButton.textContent = t("ui.shareDone");
     window.setTimeout(() => {
-      shareButton.setAttribute("aria-label", t("ui.share"));
+      shareButton.textContent = t("ui.share");
     }, 1600);
   } catch {
     /* user cancelled or share failed */
   }
 });
 
-nextStageButton.addEventListener("click", (event) => {
-  event.preventDefault();
-  event.stopPropagation();
-  unlockAudio();
-  goToNextAfterClear();
-});
-
 openingStartBtn.addEventListener("click", () => {
   unlockAudio();
   hideOpening();
-  startFromStage(0);
+  // 一番最初のチュートリアル前だけ広告なし
+  startFromStage(0, { skipAd: true });
 });
 
 endingAgainBtn.addEventListener("click", () => {

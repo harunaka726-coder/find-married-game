@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "vite",
+    "dev:host": "vite --host",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "optimize:model": "gltf-transform optimize 3d-model/hand.glb public/models/hand.glb --compress false --texture-compress false --simplify-ratio 0.04 --simplify-error 0.01 --sparse false",
