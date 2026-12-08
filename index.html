@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>既婚者を探せ！</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="top-chrome">
+      <a id="howto-link" class="nav-howto" href="./howto.html">遊び方</a>
+      <div class="lang-menu">
+        <button
+          id="lang-button"
+          type="button"
+          aria-haspopup="listbox"
+          aria-expanded="false"
+          aria-label="言語"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"
+            />
+          </svg>
+        </button>
+        <div id="lang-dropdown" class="lang-dropdown hidden" role="listbox">
+          <button type="button" data-lang="auto" role="option">Auto</button>
+          <button type="button" data-lang="en" role="option">English</button>
+          <button type="button" data-lang="es" role="option">Español</button>
+          <button type="button" data-lang="zh" role="option">中文</button>
+          <button type="button" data-lang="ja" role="option">日本語</button>
+        </div>
+      </div>
+      <button id="mute-button" type="button" aria-pressed="false" aria-label="消音">
+        <svg class="mute-icon mute-icon-on" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            fill="currentColor"
+            d="M3 10v4h4l5 4V6L7 10H3zm13.5 2c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"
+          />
+        </svg>
+        <svg class="mute-icon mute-icon-off" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            fill="currentColor"
+            d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v4h4l5 4v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"
+          />
+        </svg>
+      </button>
+    </div>
+
+    <div id="hud" class="hidden">
+      <div id="hud-panel">
+        <div id="stage-progress">—</div>
+        <div id="stage-label">—</div>
+        <div id="objective-row">
+          <div id="message" class="hint"></div>
+          <div id="found-status">0／0</div>
+        </div>
+        <div id="lives" aria-label="ライフ"></div>
+        <div id="timer-wrap">
+          <div id="timer-bar-track" aria-hidden="true">
+            <div id="timer-bar-fill"></div>
+          </div>
+          <div id="timer">—</div>
+        </div>
+        <button id="retire-button" type="button" class="hidden">リタイア</button>
+      </div>
+    </div>
+
+    <div id="opening-screen">
+      <div class="screen-card">
+        <h1 id="opening-title">既婚者を探せ！</h1>
+        <p id="opening-lead" class="screen-lead"></p>
+        <ul id="opening-steps" class="screen-steps">
+          <li id="opening-how1"></li>
+          <li id="opening-how2"></li>
+          <li id="opening-how3"></li>
+        </ul>
+        <button id="opening-start" type="button">はじめる</button>
+      </div>
+    </div>
+
+    <div id="ending-screen" class="hidden" aria-hidden="true">
+      <div class="screen-card">
+        <h1 id="ending-title">クリア！</h1>
+        <p id="ending-message" class="screen-lead"></p>
+        <div class="screen-actions">
+          <button id="ending-again" type="button">もう一度遊ぶ</button>
+          <button id="ending-opening" type="button" class="ghost">タイトルへ</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="prestart-veil" class="hidden" aria-hidden="true"></div>
+    <div id="stage-start-wrap" class="hidden" aria-hidden="true">
+      <div id="stage-start-name"></div>
+      <button id="stage-start-button" type="button">スタート</button>
+    </div>
+
+    <div id="look-turn-ui" class="hidden">
+      <button id="look-up" type="button" aria-label="上">∧</button>
+      <button id="look-left" type="button" aria-label="左">＜</button>
+      <button id="look-right" type="button" aria-label="右">＞</button>
+      <button id="look-down" type="button" aria-label="下">∨</button>
+    </div>
+
+    <div id="explore-ui" class="hidden">
+      <div id="minimap-wrap">
+        <canvas id="minimap" width="160" height="160" aria-label="マップ"></canvas>
+      </div>
+    </div>
+
+    <div id="speech-layer" aria-live="polite"></div>
+
+    <div id="overlay" class="hidden" aria-hidden="true">
+      <div id="overlay-card">
+        <div id="overlay-title"></div>
+        <div id="overlay-detail"></div>
+        <div id="stage-select" class="hidden"></div>
+        <button id="retry-button" type="button">最初から</button>
+      </div>
+    </div>
+
+    <canvas id="game"></canvas>
+
+    <footer id="site-footer">
+      <div id="ad-slot" aria-hidden="true"></div>
+      <div id="footer-meta">
+        <a id="footer-privacy" href="./privacy-policy.html">Privacy Policy</a>
+        <a
+          id="footer-contact"
+          href="https://forms.gle/6KNGQKpE8ueeWGmz9"
+          rel="noopener noreferrer"
+          target="_blank"
+          >お問い合わせ</a
+        >
+        <a
+          id="footer-works"
+          href="https://harunakajima.com/"
+          rel="noopener noreferrer"
+          target="_blank"
+          >他の作品</a
+        >
+        <span id="footer-copyright">© 2026 Haru Nakajima</span>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

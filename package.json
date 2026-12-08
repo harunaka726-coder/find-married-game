@@ -1,0 +1,29 @@
+{
+  "name": "find-married-game",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "optimize:model": "gltf-transform optimize 3d-model/hand.glb public/models/hand.glb --compress false --texture-compress false --simplify-ratio 0.04 --simplify-error 0.01 --sparse false",
+    "audio:wedding": "node tools/midi-to-mp3.mjs"
+  },
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "@tonejs/midi": "^2.0.28",
+    "@types/node": "^26.6.11",
+    "@types/three": "^0.187.0",
+    "ffmpeg-static": "^5.3.0",
+    "lamejs": "^1.2.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  },
+  "allowScripts": {
+    "ffmpeg-static@5.3.0": true
+  }
+}

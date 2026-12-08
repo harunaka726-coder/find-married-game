@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>How to Play — Find the Married!</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body class="site-page">
+    <header class="site-topbar">
+      <a class="brand-link" href="./index.html" data-i18n="meta.title">Find the Married!</a>
+      <div class="topbar-actions">
+        <div class="lang-menu">
+          <button
+            id="lang-button"
+            type="button"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            aria-label="Language"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"
+              />
+            </svg>
+          </button>
+          <div id="lang-dropdown" class="lang-dropdown hidden" role="listbox">
+            <button type="button" data-lang="auto" role="option">Auto</button>
+            <button type="button" data-lang="en" role="option">English</button>
+            <button type="button" data-lang="es" role="option">Español</button>
+            <button type="button" data-lang="zh" role="option">中文</button>
+            <button type="button" data-lang="ja" role="option">日本語</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="site-main">
+      <h1 data-i18n="howto.heading">How to Play</h1>
+      <p data-i18n="howto.p1"></p>
+      <p data-i18n="howto.p2"></p>
+      <p data-i18n="howto.p3"></p>
+      <p data-i18n="howto.p4"></p>
+      <p data-i18n="howto.p5"></p>
+      <p><a class="text-cta" href="./index.html" data-i18n="howto.back">Back to game</a></p>
+    </main>
+
+    <footer id="site-footer">
+      <div id="ad-slot" aria-hidden="true"></div>
+      <div id="footer-meta">
+        <a href="./privacy-policy.html" data-i18n="footer.privacy">Privacy Policy</a>
+        <a
+          href="https://forms.gle/6KNGQKpE8ueeWGmz9"
+          rel="noopener noreferrer"
+          target="_blank"
+          data-i18n="footer.contact"
+          >Contact</a
+        >
+        <a
+          href="https://harunakajima.com/"
+          rel="noopener noreferrer"
+          target="_blank"
+          data-i18n="footer.works"
+          >Other Works</a
+        >
+        <span data-i18n="footer.copyright">© 2026 Haru Nakajima</span>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/site-page.ts"></script>
+  </body>
+</html>
