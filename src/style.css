@@ -87,6 +87,37 @@ body {
   pointer-events: auto;
 }
 
+.mobile-only {
+  display: none;
+}
+
+#menu-button {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  display: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  color: var(--md-sys-color-on-surface);
+  background: color-mix(in srgb, var(--md-sys-color-surface-container-high) 94%, transparent);
+  box-shadow: var(--md-sys-elevation-2);
+}
+
+#menu-button svg {
+  width: 22px;
+  height: 22px;
+}
+
+#chrome-menu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
 .topbar-actions {
   display: flex;
   align-items: center;
@@ -241,6 +272,19 @@ body {
   background: color-mix(in srgb, var(--md-sys-color-surface-container-high) 94%, transparent);
   box-shadow: var(--md-sys-elevation-2);
   text-align: left;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    "titles"
+    "objective"
+    "lives"
+    "timer"
+    "retire";
+  gap: 0;
+}
+
+#stage-titles {
+  grid-area: titles;
 }
 
 #stage-progress {
@@ -260,6 +304,7 @@ body {
 }
 
 #objective-row {
+  grid-area: objective;
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
@@ -302,6 +347,7 @@ body {
 }
 
 #lives {
+  grid-area: lives;
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -338,6 +384,7 @@ body {
 }
 
 #timer-wrap {
+  grid-area: timer;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -395,6 +442,7 @@ body {
 }
 
 #retire-button {
+  grid-area: retire;
   pointer-events: auto;
   appearance: none;
   border: 0;
@@ -1240,5 +1288,140 @@ body.site-page {
   margin-top: 8px;
   color: var(--md-sys-color-primary);
   font-weight: 500;
+}
+
+/* ——— Mobile only (desktop chrome / HUD / look / minimap unchanged above) ——— */
+@media (max-width: 768px) {
+  .mobile-only {
+    display: initial;
+  }
+
+  #menu-button {
+    display: grid;
+    position: relative;
+    z-index: 2;
+  }
+
+  #top-chrome {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  #chrome-menu {
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px;
+    border-radius: var(--md-sys-shape-corner-medium);
+    background: color-mix(in srgb, var(--md-sys-color-surface-container) 96%, transparent);
+    box-shadow: var(--md-sys-elevation-3);
+    min-width: 168px;
+  }
+
+  #chrome-menu.open {
+    display: flex;
+  }
+
+  #chrome-menu .nav-howto {
+    justify-content: center;
+    min-height: 40px;
+  }
+
+  #chrome-menu .lang-menu,
+  #chrome-menu #mute-button {
+    align-self: stretch;
+  }
+
+  #chrome-menu #lang-button,
+  #chrome-menu #mute-button {
+    width: 100%;
+    height: 40px;
+  }
+
+  #hud {
+    padding: max(10px, env(safe-area-inset-top)) 16px 0 max(12px, env(safe-area-inset-left));
+    padding-right: max(64px, calc(env(safe-area-inset-right) + 56px));
+  }
+
+  #hud-panel {
+    width: min(100%, calc(100vw - 28px - max(64px, env(safe-area-inset-right) + 56px)));
+    padding: 10px 12px 12px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "titles retire"
+      "objective objective"
+      "lives lives"
+      "timer timer";
+    column-gap: 10px;
+    align-items: start;
+  }
+
+  #stage-titles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    min-width: 0;
+  }
+
+  #stage-progress {
+    margin-bottom: 0;
+    flex: 0 0 auto;
+  }
+
+  #stage-label {
+    font-size: clamp(14px, 3.8vw, 17px);
+    min-width: 0;
+  }
+
+  #retire-button {
+    width: auto;
+    margin: 0;
+    padding: 7px 12px;
+    white-space: nowrap;
+    align-self: start;
+  }
+
+  #look-left,
+  #look-right {
+    width: 40px;
+    height: 64px;
+    font-size: 22px;
+  }
+
+  #look-left {
+    left: max(2px, env(safe-area-inset-left));
+  }
+
+  #look-right {
+    right: max(2px, env(safe-area-inset-right));
+  }
+
+  #look-up,
+  #look-down {
+    width: 64px;
+    height: 36px;
+    font-size: 20px;
+  }
+
+  #look-up {
+    top: max(72px, calc(env(safe-area-inset-top) + 64px));
+  }
+
+  #minimap-wrap {
+    padding: 6px;
+  }
+
+  #minimap {
+    width: 88px;
+    height: 88px;
+  }
+
+  #explore-ui {
+    right: max(8px, env(safe-area-inset-right));
+    bottom: calc(10px + var(--footer-height));
+  }
 }
 

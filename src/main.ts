@@ -129,6 +129,8 @@ const stageStartWrap = document.getElementById("stage-start-wrap") as HTMLDivEle
 const stageStartNameEl = document.getElementById("stage-start-name") as HTMLDivElement;
 const stageStartButton = document.getElementById("stage-start-button") as HTMLButtonElement;
 const muteButton = document.getElementById("mute-button") as HTMLButtonElement;
+const menuButton = document.getElementById("menu-button") as HTMLButtonElement;
+const chromeMenu = document.getElementById("chrome-menu") as HTMLDivElement;
 const langButton = document.getElementById("lang-button") as HTMLButtonElement;
 const langDropdown = document.getElementById("lang-dropdown") as HTMLDivElement;
 const howtoLink = document.getElementById("howto-link") as HTMLAnchorElement;
@@ -952,12 +954,6 @@ function drawMinimap(): void {
   ctx2.strokeStyle = "rgba(255,255,255,0.08)";
   ctx2.strokeRect(0.5, 0.5, w - 1, h - 1);
 
-  // 上 = 前方 の印
-  ctx2.fillStyle = "rgba(255,255,255,0.28)";
-  ctx2.font = "10px sans-serif";
-  ctx2.textAlign = "center";
-  ctx2.fillText("前", w / 2, 12);
-
   for (const hand of round.hands) {
     hand.root.getWorldPosition(projected);
     const { mx, my } = worldToMinimap(projected.x, projected.z);
@@ -1085,9 +1081,19 @@ function syncMuteButton(): void {
   muteButton.setAttribute("aria-label", muted ? t("mute.off") : t("mute.on"));
 }
 
+function setChromeMenuOpen(open: boolean): void {
+  chromeMenu.classList.toggle("open", open);
+  menuButton.setAttribute("aria-expanded", open ? "true" : "false");
+  if (!open) {
+    langDropdown.classList.add("hidden");
+    langButton.setAttribute("aria-expanded", "false");
+  }
+}
+
 function applyStaticI18n(): void {
   document.title = t("meta.title");
   howtoLink.textContent = t("nav.howto");
+  menuButton.setAttribute("aria-label", t("nav.menu"));
   langButton.setAttribute("aria-label", t("nav.lang"));
   stageStartButton.textContent = t("ui.start");
   retireButton.textContent = t("ui.retire");
@@ -1133,6 +1139,15 @@ function applyStaticI18n(): void {
 }
 
 function setupLangMenu(): void {
+  menuButton.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const open = menuButton.getAttribute("aria-expanded") === "true";
+    setChromeMenuOpen(!open);
+  });
+  chromeMenu.addEventListener("click", (event) => {
+    event.stopPropagation();
+  });
   langButton.addEventListener("click", (event) => {
     event.preventDefault();
     event.stopPropagation();
@@ -1149,8 +1164,7 @@ function setupLangMenu(): void {
     });
   });
   document.addEventListener("click", () => {
-    langDropdown.classList.add("hidden");
-    langButton.setAttribute("aria-expanded", "false");
+    setChromeMenuOpen(false);
   });
 }
 
