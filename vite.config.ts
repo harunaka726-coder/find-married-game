@@ -4,7 +4,7 @@ import { defineConfig } from "vite";
 const rootDir = import.meta.dirname;
 
 export default defineConfig({
-  // Relative base so GitHub Pages project sites and local preview both work
+  // Relative base so Cloudflare Pages / subdirectory deploys and local preview both work
   base: "./",
   build: {
     rollupOptions: {
